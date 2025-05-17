@@ -145,7 +145,7 @@ A matrix where the number of columns is the number of mixture components, the nu
 
 Below are secondary analysis functions that may be of interest to some users.
 
-## `get_fraccase`
+### `get_fraccase`
 
 Estimates the fraction of cases with a mutation in a gene with some minimum effect size.
 
@@ -157,7 +157,7 @@ get_fraccase(model, # burdenEM output
 ```
 
 
-## `count_genes_by_effectsize`
+### `count_genes_by_effectsize`
 
 ```
 count_genes_by_effectsize <- function(model, # burdenEM output
