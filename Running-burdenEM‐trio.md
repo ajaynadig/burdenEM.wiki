@@ -12,6 +12,10 @@ burdenEM_output <- burdenEM(input_data = input_df,
 
 ## Additional inputs
 
+### `features`
+
+(Matrix; default = NULL) A matrix of mutually exclusive binary gene annotations. The burdenEM-trio analysis is stratified by these annotations. **It is *essential* to include the annotations in the table provided in `example/baseline_model.txt`, which contains six annotations based on constraint (loss-of-function observed over expected upper fraction, LOEUF, from gnomAD v4) and mutation rate (based on cumulative mutation rates across all variant classes in the ASC data, with a mutation rate correction factor applied as described in the burdenEM-trio manuscript)**. At present, burdenEM-trio cannot accommodate overlapping annotations.
+
 ### `component_endpoints`
 
 (Numeric vector; default = NULL) burdenEM-trio fits a mixture model where the components are uniform distributions with one extremum at zero; `component_endpoints` specifies the other extremum for the mixture components, in units of log rate ratio. By default, burdenEM-trio will choose component extrema that are logarithmically spaced between zero and the reciprocal of the prevalence, which is the theoretical maximum of the rate ratio. You may consider specifying different component endpoints, particularly if you believe the specified prevalence may be overestimated (in which case you can include component endpoints greater than the reciprocal of the prevalence), or if you would like to model protective effects (in which case you would include components with negative endpoints).
@@ -58,7 +62,7 @@ burdenEM_output <- burdenEM(input_data = input_df,
 
 ### `null_sim`
 
-(logical; default = TRUE) If TRUE, burdenEM-trio samples counts from the null model (i.e. based on mutation rate and N) and fits the burdenEM-trio model to this simulated data. This is useful for assessing the calibration of the burdenEM-trio method, and can be used to generate empirical null distributions for features of interest.
+(logical; default = TRUE) If `TRUE`, burdenEM-trio samples counts from the null model (i.e. based on mutation rate and N) and fits the burdenEM-trio model to this simulated data. This is useful for assessing the calibration of the burdenEM-trio method, and can be used to generate empirical null distributions for features of interest.
 
 ### `n_null`
 
@@ -79,5 +83,60 @@ burdenEM_output <- burdenEM(input_data = input_df,
 
 # burdenEM-trio output
 
+### `delta`
 
+A matrix where the number of columns is the number of components, the rows are annotations, and the entries are mixture weights fit by burdenEM-trio.
+
+### `mutvar_output`
+
+Output related to mutational variance
+
+* `total_mutvar`: Estimate of the mutational variance summed across annotations
+* `annot_mutvar`: Estimate of the mutational variance for each annotation
+* `frac_mutvar`: Fraction of the overall mutational variance in each annotation
+* `frac_expected`: Fraction of expected mutations in each annotation (for computation of enrichments)
+* `enrichment`: Enrichment of mutational variance in each annotation
+* `mutvar_CI`: 95% confidence interval for the mutational variance summed across annotations (*if `bootstrap` = `TRUE`*)
+* `annot_mutvar_CI`: 95% confidence interval for the mutational variance in each annotations (*if `bootstrap` = `TRUE`*)
+* `fracmutvar_CI`: 95% confidence interval for the fraction of the overall mutational variance in each annotation (*if `bootstrap` = `TRUE`*)
+* `enrich_CI`: 95% confidence interval for the enrichment of mutational variance in each annotation (*if `bootstrap` = `TRUE`*)
+* `null_mutvar_ests`: Estimates of the mutational variance summed across annotations for each null simulation (*if `null_sim` = `TRUE`*)
+* `null_mutvar_p`: An empirical p-value for `total_mutvar` using the null simulation estimates (*if `null_sim` = `TRUE`*)
+
+### `bootstrap_output`
+
+Output from the bootstrap analysis if `bootstrap` = `TRUE`
+
+* `bootstrap_delta`: Similar to `delta` above, for each bootstrap iteration
+* `bootstrap_samples`: Matrix with indices of bootstrap samples.
+
+### `null_delta`
+
+Similar to `delta` above, for each null simulation, returned if `null_sim` = `TRUE`
+
+### `penetrance`
+
+Returned if `estimate_effective_penetrance` = `TRUE`. See manuscript for details.
+
+* `effective_penetrance`: Estimate of the effective penetrance.
+* `effective_penetrance_CI`: 95% confidence interval for the effective penetrance, returned if `bootstrap` = `TRUE`
+
+### `ll`
+
+The log likelihood of the observed mutation counts under the fitted burdenEM-trio mode, returned if `return_likelihood` = `TRUE`
+
+### `posterior_gene_estimates`
+
+A table of gene-wise posterior estimates, returned if `estimate_posteriors` = `TRUE`
+
+* `Case_Count`: Identical to the input mutation counts
+* `Expected_Count`: The expected number of counts based on `case_rate` and `N`
+* `Estimate`: The observed rate ratio
+* `Estimate_Poisson_P`: A p-value from a simple poisson test of the observed count against a Pois(`Expected_Count`) null distribution
+* `Posterior_Mean`: The posterior mean rate ratio, i.e. an Empirical Bayes estimate that is shrunken towards the inferred burdenEM effect size distribution
+* `Posterior_ProbLessEqualZero`: The posterior probability that the gene effect size is less than or equal to zero
+
+### `conditional_likelihood`
+
+A matrix where the number of columns is the number of mixture components, the number of rows is the number of genes, and the entries are the likelihoods of the observed mutation count conditional on gene membership in each mixture component. 
 
