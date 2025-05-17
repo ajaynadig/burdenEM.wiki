@@ -1,6 +1,6 @@
 Below are secondary analysis functions that may be of interest to some users.
 
-## `get_fraccase``
+## `get_fraccase`
 
 Estimates the fraction of cases with a mutation in a gene with some minimum effect size.
 
