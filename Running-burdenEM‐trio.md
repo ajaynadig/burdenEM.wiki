@@ -77,8 +77,7 @@ burdenEM_output <- burdenEM(input_data = input_df,
 (logical; default = TRUE) Whether to compute effective penetrance. 
 
 
-
-
+# burdenEM-trio output
 
 
 
